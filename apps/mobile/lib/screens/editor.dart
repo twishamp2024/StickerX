@@ -109,7 +109,18 @@ class _EditorScreenState extends State<EditorScreen> {
                 icon: _saving
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.check),
-                onPressed: _saving ? null : _save,
+                onPressed: _saving
+                    ? null
+                    : () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        try {
+                          await _save();
+                          messenger.showSnackBar(const SnackBar(
+                              content: Text('Saved'), duration: Duration(seconds: 1)));
+                        } catch (e) {
+                          messenger.showSnackBar(SnackBar(content: Text('Could not save: $e')));
+                        }
+                      },
               ),
             ],
           ),

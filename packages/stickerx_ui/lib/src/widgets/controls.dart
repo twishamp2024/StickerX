@@ -261,11 +261,31 @@ class StickerThumb extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(6),
       child: file.existsSync()
-          ? Image.file(file, key: ValueKey('${file.path}:${file.lastModifiedSync()}'),
-              fit: BoxFit.contain, gaplessPlayback: true)
+          ? Image(
+              image: VersionedFileImage(file, file.lastModifiedSync()),
+              fit: BoxFit.contain,
+              gaplessPlayback: true)
           : Icon(Icons.image_outlined, color: sx.textMuted),
     );
   }
+}
+
+/// A [FileImage] whose cache identity includes the file's modification
+/// time. Plain [FileImage] is cached by path alone, so a thumbnail that is
+/// rewritten in place (after an edit) would keep showing the old pixels.
+class VersionedFileImage extends FileImage {
+  const VersionedFileImage(super.file, this.modified);
+  final DateTime modified;
+
+  @override
+  bool operator ==(Object other) =>
+      other is VersionedFileImage &&
+      other.file.path == file.path &&
+      other.modified == modified &&
+      other.scale == scale;
+
+  @override
+  int get hashCode => Object.hash(file.path, modified, scale);
 }
 
 /// Export readiness summary for a pack.

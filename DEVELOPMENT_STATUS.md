@@ -19,13 +19,14 @@ build Windows apps.
 | WebP output decoded by Apple ImageIO (`tool/verify_with_sips.dart`) | ✅ 6/6 bit-exact |
 | Sample pack build (`tool/sample_pack.dart`) | ✅ 3 stickers 70–96 KB, tray < 50 KB, ~2 s |
 | `stickerx_ui` — `flutter analyze` | ✅ only the Flutter 3.47 `material.dart` deprecation notice |
-| `stickerx_ui` — `flutter test` | ✅ 4/4 pass |
+| `stickerx_ui` — `flutter test` | ✅ 6/6 pass |
 | `apps/mobile` — smoke tests (home at phone + tablet size, editor panels, pack editor) | ✅ 4/4 pass |
 | `apps/desktop` — smoke test (workspace, editor tabs, pack manager) | ✅ 1/1 pass |
 | `apps/mobile` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
 | `apps/desktop` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
 | Android debug APK — `flutter build apk --debug` | ✅ built (`app-debug.apk`, 152 MB debug, compileSdk/targetSdk 36); packaged manifest checked with `aapt2`: provider `…stickercontentprovider` with `readPermission=com.whatsapp.sticker.READ`, SEND/SEND_MULTIPLE image filters, `<queries>` for com.whatsapp + w4b |
-| Android on a device/emulator with WhatsApp | ❌ not run (no device attached) |
+| Android emulator (API 35, Pixel-class 1080×2400, no WhatsApp) — manual run of the debug APK | ✅ launch; gallery import through the system photo picker (no storage permission) with automatic plain-background removal; editor cut-out/style presets/caption with undo; save; preview with a real 512×512 WebP (89.6 KB of 100 KB); create pack; WhatsApp check lists missing author, < 3 stickers and missing emoji, and keeps *Add to WhatsApp* disabled; failed share-in is reported. Three bugs found and fixed (stale gallery thumbnails after an edit, photo-picker media ids used as sticker names, no save confirmation) |
+| Android *Add to WhatsApp* with WhatsApp installed | ❌ not run (WhatsApp is not on the emulator) |
 | iOS build — GitHub Actions `macos-latest`, `flutter build ios --debug --no-codesign` | ✅ `Runner.app` built (Swift WhatsApp plugin compiles); not run on a device |
 | macOS build — GitHub Actions `macos-latest`, `flutter build macos --release` | ✅ `StickerX.app` built (49.8 MB, unsigned); not launched |
 | Windows build — GitHub Actions `windows-latest`, `flutter build windows --release` | ✅ built (unsigned); not launched |
@@ -92,7 +93,7 @@ Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not 
 - ⚠️ Light/dark themes implemented; not screenshot-reviewed on real devices
 
 ## Known gaps / next steps
-1. Install the debug APK on a device with WhatsApp and complete the add-pack flow end to end.
+1. Install the debug APK on a device with WhatsApp and complete the add-pack flow end to end (everything up to the WhatsApp hand-off has been exercised on an emulator).
 2. Run the iOS build on an iPhone with WhatsApp (needs Xcode + signing) and launch the macOS and Windows builds from the CI artifacts.
 3. Code-sign/notarize desktop builds for distribution.
 4. Optional ONNX segmentation engine (e.g. U²-Netp) behind `SegmentationEngine`, with user-imported models.

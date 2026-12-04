@@ -31,13 +31,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _shareIn = ShareInBridge((files) async {
+    _shareIn = ShareInBridge((files, skipped) async {
       final items = <({String name, Uint8List bytes})>[];
       for (final f in files) {
         items.add((name: 'Shared image', bytes: await f.readAsBytes()));
         await f.delete().catchError((_) => f);
       }
-      if (mounted) await importAndOpen(context, s, items);
+      if (!mounted) return;
+      if (skipped > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(skipped == 1
+              ? 'One shared item could not be opened (not an image, or access was not granted).'
+              : '$skipped shared items could not be opened (not images, or access was not granted).'),
+        ));
+      }
+      if (items.isNotEmpty) await importAndOpen(context, s, items);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _shareIn.drain();

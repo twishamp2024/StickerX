@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -34,6 +35,8 @@ class MainActivity : FlutterActivity() {
     private var pendingAdd: MethodChannel.Result? = null
     private var shareChannel: MethodChannel? = null
     private val pendingShared = mutableListOf<String>()
+    private var sharedUnreadable = 0
+    private var sharedUnsupported = 0
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -69,8 +72,14 @@ class MainActivity : FlutterActivity() {
         shareChannel = MethodChannel(messenger, "app.stickerx/share_in").also { ch ->
             ch.setMethodCallHandler { call, result ->
                 if (call.method == "takeShared") {
-                    result.success(pendingShared.toList())
+                    result.success(mapOf(
+                        "paths" to pendingShared.toList(),
+                        "unreadable" to sharedUnreadable,
+                        "unsupported" to sharedUnsupported,
+                    ))
                     pendingShared.clear()
+                    sharedUnreadable = 0
+                    sharedUnsupported = 0
                 } else {
                     result.notImplemented()
                 }
@@ -175,22 +184,31 @@ class MainActivity : FlutterActivity() {
             else -> return false
         }
         val dir = File(cacheDir, "shared_in").apply { mkdirs() }
-        var added = false
+        if (uris.isEmpty()) return false
         for ((i, u) in uris.take(50).withIndex()) {
             try {
                 val type = contentResolver.getType(u) ?: ""
-                if (!type.startsWith("image/")) continue
-                val out = File(dir, "shared_${System.currentTimeMillis()}_$i")
-                contentResolver.openInputStream(u)?.use { input ->
-                    out.outputStream().use { input.copyTo(it) }
+                if (!type.startsWith("image/")) {
+                    sharedUnsupported++
+                    continue
                 }
+                val out = File(dir, "shared_${System.currentTimeMillis()}_$i")
+                val stream = contentResolver.openInputStream(u)
+                if (stream == null) {
+                    sharedUnreadable++
+                    continue
+                }
+                stream.use { input -> out.outputStream().use { input.copyTo(it) } }
                 pendingShared.add(out.absolutePath)
-                added = true
-            } catch (_: Exception) {
-                // Unreadable items are skipped; Flutter reports nothing for them.
+            } catch (e: Exception) {
+                // Usually a missing URI permission from the sending app.
+                Log.w("StickerX", "Could not read shared item: ${e.javaClass.simpleName}")
+                sharedUnreadable++
             }
         }
-        return added
+        sharedUnsupported += (uris.size - 50).coerceAtLeast(0)
+        // Report even when nothing was readable, so the user hears why.
+        return true
     }
 
     private fun streamExtra(intent: Intent): Uri? =

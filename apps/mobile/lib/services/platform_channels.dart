@@ -103,13 +103,17 @@ class ShareInBridge {
     });
   }
   static const _ch = MethodChannel('app.stickerx/share_in');
-  final Future<void> Function(List<File> files) onShared;
+  /// [skipped] counts shared items that could not be used: unreadable
+  /// (e.g. the sending app granted no access) or not an image.
+  final Future<void> Function(List<File> files, int skipped) onShared;
 
   Future<void> drain() async {
     if (!Platform.isAndroid) return;
     try {
-      final paths = await _ch.invokeListMethod<String>('takeShared') ?? [];
-      if (paths.isNotEmpty) await onShared([for (final x in paths) File(x)]);
+      final r = await _ch.invokeMapMethod<String, Object?>('takeShared') ?? const {};
+      final paths = (r['paths'] as List?)?.cast<String>() ?? const <String>[];
+      final skipped = ((r['unreadable'] as int?) ?? 0) + ((r['unsupported'] as int?) ?? 0);
+      if (paths.isNotEmpty || skipped > 0) await onShared([for (final x in paths) File(x)], skipped);
     } on MissingPluginException {
       // Not available (tests).
     }

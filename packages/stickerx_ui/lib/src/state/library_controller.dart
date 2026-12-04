@@ -117,7 +117,7 @@ class LibraryController extends ChangeNotifier {
           assetId: asset.id,
           width: asset.workingWidth,
           height: asset.workingHeight,
-          name: _niceName(name),
+          name: _niceName(name, fallback: 'Sticker ${stickers.length + created.length + 1}'),
           style: style,
         );
         if (res.$3 != null) {
@@ -140,11 +140,14 @@ class LibraryController extends ChangeNotifier {
     return BatchImportResult(created, failures, dups);
   }
 
-  static String _niceName(String file) {
+  /// Turns a file name into a sticker name. Names with no words in them
+  /// (empty, or bare numbers such as the media ids Android's photo picker
+  /// hands out, e.g. `1000000034.jpg`) fall back to [fallback].
+  static String _niceName(String file, {String fallback = 'Sticker'}) {
     final base = file.split(RegExp(r'[\\/]')).last;
     final dot = base.lastIndexOf('.');
     final n = (dot > 0 ? base.substring(0, dot) : base).replaceAll(RegExp(r'[_-]+'), ' ').trim();
-    if (n.isEmpty) return 'Sticker';
+    if (n.isEmpty || RegExp(r'^[\d\s]+$').hasMatch(n)) return fallback;
     return n.length > 60 ? '${n.substring(0, 60)}…' : n;
   }
 

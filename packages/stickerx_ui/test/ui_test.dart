@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:stickerx_core/stickerx_core.dart';
 import 'package:stickerx_ui/stickerx_ui.dart';
 
@@ -79,5 +80,25 @@ void main() {
       await dir.delete(recursive: true);
     });
     ed.dispose();
+  });
+
+  test('imports named only by a number get a readable name', () async {
+    final dir = await Directory.systemTemp.createTemp('sx_ui_names');
+    final lib = LibraryController(LibraryStore(dir));
+    await lib.store.open();
+    final png = img.encodePng(img.Image(width: 64, height: 64)..clear(img.ColorRgb8(200, 90, 20)));
+    final r = await lib.importFiles([
+      (name: '1000000034.jpg', bytes: png),
+      (name: 'my_cat-photo.png', bytes: png),
+    ]);
+    expect(r.created.map((d) => d.name), ['Sticker 1', 'my cat photo']);
+    await dir.delete(recursive: true);
+  });
+
+  test('VersionedFileImage changes cache identity when the file changes', () {
+    final f = File('/tmp/thumb.png');
+    final a = VersionedFileImage(f, DateTime.utc(2026, 1, 1));
+    expect(a, VersionedFileImage(f, DateTime.utc(2026, 1, 1)));
+    expect(a, isNot(VersionedFileImage(f, DateTime.utc(2026, 1, 2))));
   });
 }
