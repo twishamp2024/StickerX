@@ -11,7 +11,7 @@ import 'json.dart';
 /// App-wide services, created once at start-up. Everything lives in the
 /// app's private storage; nothing is uploaded anywhere.
 class AppServices {
-  AppServices._(this.library, this.worker, this.rasterizer, this.settings);
+  AppServices(this.library, this.worker, this.rasterizer, this.settings);
 
   final LibraryController library;
   final RenderWorker worker;
@@ -27,7 +27,7 @@ class AppServices {
     final worker = await RenderWorker.spawn();
     final settings = AppSettings(File(p.join(support.path, 'settings.json')));
     await settings.load();
-    return AppServices._(library, worker, VectorLayerRasterizer(), settings);
+    return AppServices(library, worker, VectorLayerRasterizer(), settings);
   }
 }
 

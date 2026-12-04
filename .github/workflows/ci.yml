@@ -33,6 +33,12 @@ jobs:
       - name: Shared UI — test
         working-directory: packages/stickerx_ui
         run: flutter test
+      - name: Mobile app — smoke tests
+        working-directory: apps/mobile
+        run: flutter test
+      - name: Desktop app — smoke tests
+        working-directory: apps/desktop
+        run: flutter test
       - name: Analyze Flutter packages (errors and warnings fail)
         run: |
           for d in packages/stickerx_ui apps/mobile apps/desktop; do

@@ -115,6 +115,7 @@ class EditorController extends ChangeNotifier {
       ],
     );
     final r = await worker.render(original);
+    if (_disposed) return;
     beforePreview?.dispose();
     beforePreview = await rasterToImage(r);
     notifyListeners();
@@ -183,6 +184,10 @@ class EditorController extends ChangeNotifier {
         }
         final r = await worker.render(doc);
         final img = await rasterToImage(r);
+        if (_disposed) {
+          img.dispose();
+          return;
+        }
         preview?.dispose();
         preview = img;
         lastError = null;
@@ -519,8 +524,17 @@ class EditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _disposed = false;
+
+  /// Renders finish asynchronously; a screen may close before they do.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     preview?.dispose();
     beforePreview?.dispose();
     super.dispose();

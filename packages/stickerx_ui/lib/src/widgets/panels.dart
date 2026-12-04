@@ -599,6 +599,7 @@ class LayerPropertiesPanel extends StatelessWidget {
       ),
       const SizedBox(height: SxSpace.s),
       DropdownButtonFormField<String>(
+        isExpanded: true,
         initialValue: families.contains(s.fontFamily) ? s.fontFamily : null,
         decoration: const InputDecoration(labelText: 'Font'),
         items: [
@@ -720,6 +721,7 @@ class LayerPropertiesPanel extends StatelessWidget {
     return [
       const SectionHeader('Shape'),
       DropdownButtonFormField<ShapeKind>(
+        isExpanded: true,
         initialValue: l.shape,
         items: [for (final k in ShapeKind.values) DropdownMenuItem(value: k, child: Text(shapeLabel(k)))],
         onChanged: (k) => k == null ? null : set(l.copyWith(shape: k, name: shapeLabel(k))),
