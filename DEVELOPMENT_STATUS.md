@@ -20,7 +20,7 @@ build Windows apps.
 | `stickerx_ui` — `flutter test` | ✅ 4/4 pass |
 | `apps/mobile` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
 | `apps/desktop` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
-| Android debug APK — `flutter build apk --debug` | ⚠️ attempted, build was interrupted before finishing — **not yet verified** |
+| Android debug APK — `flutter build apk --debug` | ✅ built (`app-debug.apk`, 152 MB debug, compileSdk/targetSdk 36); packaged manifest checked with `aapt2`: provider `…stickercontentprovider` with `readPermission=com.whatsapp.sticker.READ`, SEND/SEND_MULTIPLE image filters, `<queries>` for com.whatsapp + w4b |
 | Android on a device/emulator with WhatsApp | ❌ not run (no device attached) |
 | iOS build | ❌ not possible here (no Xcode) — Swift code never compiled |
 | macOS build | ❌ not possible here (no Xcode) |
@@ -34,8 +34,8 @@ build Windows apps.
 | 2 Core engine | model, masks, effects, renderer, encoder, storage, history | ✅ done, tested |
 | 3 Branding | mark, icons for all platforms, BRAND.md, themes | ✅ done (icons visually reviewed) |
 | 4 Shared UI | theme tokens, canvas, panels, controllers, render isolate | ✅ done, widget-tested |
-| 5 Apps | desktop workspace; mobile screens | ✅ implemented and analyzer-clean; no platform build verified yet |
-| 6 Integrations | Android provider/intent (written, build unverified) · iOS pasteboard (uncompiled) · optional ONNX ❌ not implemented | partial |
+| 5 Apps | desktop workspace; mobile screens | ✅ implemented; Android debug APK built; iOS/macOS/Windows unverified |
+| 6 Integrations | Android provider/intent (built, not run with WhatsApp) · iOS pasteboard (uncompiled) · optional ONNX ❌ not implemented | partial |
 | 7 Release | docs/RELEASE.md, icons, entitlements | ✅ docs; no signed release builds |
 
 ## Feature checklist
@@ -48,7 +48,7 @@ Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not 
 - ✅ Originals stored byte-for-byte and never modified
 - ✅ Desktop: drag & drop, file picker, folder import, clipboard paste
 - ✅ Mobile: gallery (multi-select), camera
-- ⚠️ Android share-in (SEND / SEND_MULTIPLE) — not yet compiled or run on a device
+- ⚠️ Android share-in (SEND / SEND_MULTIPLE) — built, not run on a device
 - ❌ iOS share-in (needs a Share Extension)
 
 ### Background removal
@@ -73,7 +73,7 @@ Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not 
 ### Packs & WhatsApp
 - ✅ Pack CRUD, reorder, tray icon choice, duplicate, validation with readable issues
 - ✅ WebP ≤ 100 KB guaranteed by the size ladder, files re-verified after encoding
-- ⚠️ Android *Add to WhatsApp* (provider + intent + whitelist check) — **not yet compiled or tested with WhatsApp**
+- ⚠️ Android *Add to WhatsApp* (provider + intent + whitelist check) — built, **not yet tested with WhatsApp on a device**
 - ⚠️ iOS *Add to WhatsApp* (pasteboard + URL scheme) — **not compiled**
 - ✅ Desktop: WhatsApp-ready folder export, `.stickerx` export, WebP/PNG save, copy image (no fake WhatsApp Desktop integration)
 
@@ -88,7 +88,7 @@ Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not 
 - ⚠️ Light/dark themes implemented; not screenshot-reviewed on real devices
 
 ## Known gaps / next steps
-1. Run the Android build on a device with WhatsApp and complete the add-pack flow end to end.
+1. Install the debug APK on a device with WhatsApp and complete the add-pack flow end to end.
 2. Install Xcode; compile and test iOS (pasteboard flow) and macOS.
 3. Build and test on Windows.
 4. Optional ONNX segmentation engine (e.g. U²-Netp) behind `SegmentationEngine`, with user-imported models.

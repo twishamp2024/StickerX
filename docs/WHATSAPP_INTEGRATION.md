@@ -29,7 +29,7 @@ be clipped).
 `image_data_version` is the pack's `contentVersion`, bumped on every
 content change so WhatsApp refreshes its cache.
 
-## Android (implemented, build not yet verified)
+## Android (implemented, debug APK built)
 
 * `StickerContentProvider` (`apps/mobile/android/.../StickerContentProvider.kt`)
   * authority `${applicationId}.stickercontentprovider`
