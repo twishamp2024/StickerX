@@ -56,7 +56,7 @@ content change so WhatsApp refreshes its cache.
 Not yet verified on a device with WhatsApp installed — see
 `DEVELOPMENT_STATUS.md`.
 
-## iOS (implemented, **not compiled** — no Xcode on the build machine)
+## iOS (implemented, compiles in CI, not run on a device)
 
 `WhatsAppStickersPlugin` (in `apps/mobile/ios/Runner/AppDelegate.swift`) puts
 the pack JSON (`identifier`, `name`, `publisher`, Base64 PNG `tray_image`,

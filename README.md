@@ -2,6 +2,8 @@
 
 # StickerX
 
+[![CI](https://github.com/twishamp2024/StickerX/actions/workflows/ci.yml/badge.svg)](https://github.com/twishamp2024/StickerX/actions/workflows/ci.yml)
+
 **Create. Customize. Stick.**
 
 StickerX is an offline-first, privacy-first sticker studio. Turn photos into

@@ -4,6 +4,8 @@ Last updated: 2026-12-05. This file distinguishes **implemented**,
 **verified** (actually executed on the development machine) and
 **not verified**. Nothing below is claimed beyond what was run.
 
+CI: `.github/workflows/ci.yml` runs all tests and builds Android, iOS, macOS and Windows on every push (run 47414315909: all green).
+
 Development machine: macOS (Apple silicon), Flutter 3.50.1 / Dart 3.14.0,
 Android SDK 36, JDK 17. **Xcode is not installed** and the machine cannot
 build Windows apps.
@@ -18,13 +20,15 @@ build Windows apps.
 | Sample pack build (`tool/sample_pack.dart`) | ✅ 3 stickers 70–96 KB, tray < 50 KB, ~2 s |
 | `stickerx_ui` — `flutter analyze` | ✅ only the Flutter 3.47 `material.dart` deprecation notice |
 | `stickerx_ui` — `flutter test` | ✅ 4/4 pass |
+| `apps/mobile` — smoke tests (home at phone + tablet size, editor panels, pack editor) | ✅ 4/4 pass |
+| `apps/desktop` — smoke test (workspace, editor tabs, pack manager) | ✅ 1/1 pass |
 | `apps/mobile` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
 | `apps/desktop` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
 | Android debug APK — `flutter build apk --debug` | ✅ built (`app-debug.apk`, 152 MB debug, compileSdk/targetSdk 36); packaged manifest checked with `aapt2`: provider `…stickercontentprovider` with `readPermission=com.whatsapp.sticker.READ`, SEND/SEND_MULTIPLE image filters, `<queries>` for com.whatsapp + w4b |
 | Android on a device/emulator with WhatsApp | ❌ not run (no device attached) |
-| iOS build | ❌ not possible here (no Xcode) — Swift code never compiled |
-| macOS build | ❌ not possible here (no Xcode) |
-| Windows build | ❌ needs a Windows machine |
+| iOS build — GitHub Actions `macos-latest`, `flutter build ios --debug --no-codesign` | ✅ `Runner.app` built (Swift WhatsApp plugin compiles); not run on a device |
+| macOS build — GitHub Actions `macos-latest`, `flutter build macos --release` | ✅ `StickerX.app` built (49.8 MB, unsigned); not launched |
+| Windows build — GitHub Actions `windows-latest`, `flutter build windows --release` | ✅ built (unsigned); not launched |
 
 ## Phases
 
@@ -34,8 +38,8 @@ build Windows apps.
 | 2 Core engine | model, masks, effects, renderer, encoder, storage, history | ✅ done, tested |
 | 3 Branding | mark, icons for all platforms, BRAND.md, themes | ✅ done (icons visually reviewed) |
 | 4 Shared UI | theme tokens, canvas, panels, controllers, render isolate | ✅ done, widget-tested |
-| 5 Apps | desktop workspace; mobile screens | ✅ implemented; Android debug APK built; iOS/macOS/Windows unverified |
-| 6 Integrations | Android provider/intent (built, not run with WhatsApp) · iOS pasteboard (uncompiled) · optional ONNX ❌ not implemented | partial |
+| 5 Apps | desktop workspace; mobile screens | ✅ implemented; all four platforms build in CI; none run on real hardware yet |
+| 6 Integrations | Android provider/intent (built, not run with WhatsApp) · iOS pasteboard (compiles, not run) · optional ONNX ❌ not implemented | partial |
 | 7 Release | docs/RELEASE.md, icons, entitlements | ✅ docs; no signed release builds |
 
 ## Feature checklist
@@ -74,7 +78,7 @@ Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not 
 - ✅ Pack CRUD, reorder, tray icon choice, duplicate, validation with readable issues
 - ✅ WebP ≤ 100 KB guaranteed by the size ladder, files re-verified after encoding
 - ⚠️ Android *Add to WhatsApp* (provider + intent + whitelist check) — built, **not yet tested with WhatsApp on a device**
-- ⚠️ iOS *Add to WhatsApp* (pasteboard + URL scheme) — **not compiled**
+- ⚠️ iOS *Add to WhatsApp* (pasteboard + URL scheme) — compiles in CI, **not run on a device**
 - ✅ Desktop: WhatsApp-ready folder export, `.stickerx` export, WebP/PNG save, copy image (no fake WhatsApp Desktop integration)
 
 ### Storage & privacy
@@ -89,8 +93,8 @@ Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not 
 
 ## Known gaps / next steps
 1. Install the debug APK on a device with WhatsApp and complete the add-pack flow end to end.
-2. Install Xcode; compile and test iOS (pasteboard flow) and macOS.
-3. Build and test on Windows.
+2. Run the iOS build on an iPhone with WhatsApp (needs Xcode + signing) and launch the macOS and Windows builds from the CI artifacts.
+3. Code-sign/notarize desktop builds for distribution.
 4. Optional ONNX segmentation engine (e.g. U²-Netp) behind `SegmentationEngine`, with user-imported models.
 5. iOS Share Extension for share-in.
 6. Animated stickers (≤ 500 KB) — the rules exist, the encoder/editor do not support animation.

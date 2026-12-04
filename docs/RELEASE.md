@@ -7,6 +7,14 @@ All commands run from the repository root unless noted. Requires Flutter
 flutter pub get                     # resolves the whole workspace
 ```
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push: analyzer + all tests, then
+builds the Android debug APK, an unsigned iOS app, the macOS app and the
+Windows app. The APK, macOS zip and Windows folder are uploaded as run
+artifacts (kept 14 days) — the easiest way to try desktop builds without a
+local Xcode or Windows toolchain.
+
 ## Tests
 
 ```bash
