@@ -1,0 +1,25 @@
+name: stickerx_ui
+description: >-
+  StickerX shared Flutter layer: brand theme and design tokens, vector layer
+  rasterization (text, shapes, drawings), background render worker, editor
+  and library state, and canvas widgets used by StickerX Desktop and
+  StickerX Mobile.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  stickerx_core:
+    path: ../stickerx_core
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

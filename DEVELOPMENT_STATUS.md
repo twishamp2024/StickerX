@@ -1,0 +1,97 @@
+# StickerX — development status
+
+Last updated: 2026-12-05. This file distinguishes **implemented**,
+**verified** (actually executed on the development machine) and
+**not verified**. Nothing below is claimed beyond what was run.
+
+Development machine: macOS (Apple silicon), Flutter 3.50.1 / Dart 3.14.0,
+Android SDK 36, JDK 17. **Xcode is not installed** and the machine cannot
+build Windows apps.
+
+## Build & test verification
+
+| Target | Result |
+|---|---|
+| `stickerx_core` — `dart analyze` | ✅ no issues |
+| `stickerx_core` — `dart test` | ✅ 67/67 pass |
+| WebP output decoded by Apple ImageIO (`tool/verify_with_sips.dart`) | ✅ 6/6 bit-exact |
+| Sample pack build (`tool/sample_pack.dart`) | ✅ 3 stickers 70–96 KB, tray < 50 KB, ~2 s |
+| `stickerx_ui` — `flutter analyze` | ✅ only the Flutter 3.47 `material.dart` deprecation notice |
+| `stickerx_ui` — `flutter test` | ✅ 4/4 pass |
+| `apps/mobile` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
+| `apps/desktop` — `flutter analyze` | ✅ only the `material.dart` deprecation notice |
+| Android debug APK — `flutter build apk --debug` | ⚠️ attempted, build was interrupted before finishing — **not yet verified** |
+| Android on a device/emulator with WhatsApp | ❌ not run (no device attached) |
+| iOS build | ❌ not possible here (no Xcode) — Swift code never compiled |
+| macOS build | ❌ not possible here (no Xcode) |
+| Windows build | ❌ needs a Windows machine |
+
+## Phases
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 Architecture | ADRs 0001–0003, ARCHITECTURE.md, workspace | ✅ done |
+| 2 Core engine | model, masks, effects, renderer, encoder, storage, history | ✅ done, tested |
+| 3 Branding | mark, icons for all platforms, BRAND.md, themes | ✅ done (icons visually reviewed) |
+| 4 Shared UI | theme tokens, canvas, panels, controllers, render isolate | ✅ done, widget-tested |
+| 5 Apps | desktop workspace; mobile screens | ✅ implemented and analyzer-clean; no platform build verified yet |
+| 6 Integrations | Android provider/intent (written, build unverified) · iOS pasteboard (uncompiled) · optional ONNX ❌ not implemented | partial |
+| 7 Release | docs/RELEASE.md, icons, entitlements | ✅ docs; no signed release builds |
+
+## Feature checklist
+
+Legend: ✅ implemented · ⚠️ implemented, limited or unverified · ❌ not implemented
+
+### Import
+- ✅ PNG, JPEG (EXIF orientation), WebP, BMP, GIF (first frame); size/dimension limits; clear errors
+- ✅ Batch import with per-file failure report, duplicate detection (SHA-256)
+- ✅ Originals stored byte-for-byte and never modified
+- ✅ Desktop: drag & drop, file picker, folder import, clipboard paste
+- ✅ Mobile: gallery (multi-select), camera
+- ⚠️ Android share-in (SEND / SEND_MULTIPLE) — not yet compiled or run on a device
+- ❌ iOS share-in (needs a Share Extension)
+
+### Background removal
+- ✅ Plain-background removal (auto on import when the background is even)
+- ✅ Eraser / restore brushes with size + hardness
+- ✅ Magic wand (contiguous / global, tolerance), colour removal
+- ✅ Keep / remove marks → seeded geodesic segmentation
+- ✅ Refine: smooth, grow/shrink, feather, invert, reset; hold-to-compare
+- ❌ Optional on-device AI (ONNX) — interface only; the UI states that no model is included
+
+### Editing
+- ✅ Crop (free, square, circle, rounded, 4:3, 16:9), trim empty space, rotate, flip, scale, centre
+- ✅ Multiple outlines (inner/outer, gradient, opacity, smoothness); drop/inner shadows; outer/inner glows
+- ✅ Brightness, contrast, saturation, hue, grayscale, sepia, blur, tint
+- ✅ Text: fonts (system + imported), size, bold/italic/underline, alignment, stroke, spacing, curve, shadow, box/rounded/pill/speech-bubble background, emoji
+- ✅ Shapes (11 kinds), freehand drawing
+- ✅ Layers: reorder, show/hide, lock, rename, duplicate, delete, opacity
+- ✅ Undo/redo with slider coalescing
+- ✅ Style presets (7 built-in + save your own), batch apply, style variations, duplicate
+- ✅ Canvas: checkerboard / light chat / dark chat backdrops, zoom & pan, safe area, chat preview
+
+### Packs & WhatsApp
+- ✅ Pack CRUD, reorder, tray icon choice, duplicate, validation with readable issues
+- ✅ WebP ≤ 100 KB guaranteed by the size ladder, files re-verified after encoding
+- ⚠️ Android *Add to WhatsApp* (provider + intent + whitelist check) — **not yet compiled or tested with WhatsApp**
+- ⚠️ iOS *Add to WhatsApp* (pasteboard + URL scheme) — **not compiled**
+- ✅ Desktop: WhatsApp-ready folder export, `.stickerx` export, WebP/PNG save, copy image (no fake WhatsApp Desktop integration)
+
+### Storage & privacy
+- ✅ Local file library with atomic writes, `.stickerx` projects (id remapping, path-traversal protection)
+- ✅ Backup / restore, storage usage, clean-up of unused files
+- ✅ No network code, no analytics; macOS sandbox without network entitlement
+
+### Platform UI
+- ✅ Desktop: native menu bar (macOS) / in-window menu bar (Windows), toolbar, library & packs panel, canvas, properties & layers panels, thumbnail strip, keyboard shortcuts (⌘/Ctrl N O S E Z V D, tools V E R W B, brush [ ])
+- ✅ Mobile: home (stickers, packs, settings), create sheet, editor with 6 tool panels, preview with light/dark chat, pack editor, settings (theme, backup, fonts, published packs)
+- ⚠️ Light/dark themes implemented; not screenshot-reviewed on real devices
+
+## Known gaps / next steps
+1. Run the Android build on a device with WhatsApp and complete the add-pack flow end to end.
+2. Install Xcode; compile and test iOS (pasteboard flow) and macOS.
+3. Build and test on Windows.
+4. Optional ONNX segmentation engine (e.g. U²-Netp) behind `SegmentationEngine`, with user-imported models.
+5. iOS Share Extension for share-in.
+6. Animated stickers (≤ 500 KB) — the rules exist, the encoder/editor do not support animation.
+7. Migrate from `package:flutter/material.dart` to `material_ui` when the ecosystem settles (deprecation notice only).

@@ -1,0 +1,6 @@
+<!-- StickerX wordmark (dark backgrounds). Uses the platform UI font. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 300" width="1240" height="300">
+  <image href="mark.svg" x="0" y="10" width="280" height="280"/>
+  <text x="300" y="196" font-family="-apple-system, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI', Roboto, sans-serif" font-size="150" font-weight="800" letter-spacing="-4" fill="#F4F2FA">Sticker<tspan fill="#FF5C7A">X</tspan></text>
+  <text x="306" y="258" font-family="-apple-system, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="600" letter-spacing="2" fill="#F4F2FA" fill-opacity="0.6">Create. Customize. Stick.</text>
+</svg>

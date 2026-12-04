@@ -1,0 +1,28 @@
+<!-- StickerX mark: die-cut "X" sticker with a peeling tip. 1024 design grid.
+     Geometry matches packages/stickerx_core/tool/generate_icons.dart. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF5C7A"/>
+      <stop offset="1" stop-color="#FF8E5C"/>
+    </linearGradient>
+    <clipPath id="peel"><polygon points="0,0 1024,0 1024,366 366,1024 0,1024"/></clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#1A0B6B" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <!-- white die-cut border -->
+    <line x1="724" y1="300" x2="300" y2="724" stroke="#FFFFFF" stroke-width="252" stroke-linecap="round"/>
+    <g clip-path="url(#peel)">
+      <line x1="300" y1="300" x2="724" y2="724" stroke="#FFFFFF" stroke-width="252" stroke-linecap="round"/>
+    </g>
+    <!-- sticker body -->
+    <line x1="724" y1="300" x2="300" y2="724" stroke="url(#ink)" stroke-width="184" stroke-linecap="round"/>
+    <g clip-path="url(#peel)">
+      <line x1="300" y1="300" x2="724" y2="724" stroke="url(#ink)" stroke-width="184" stroke-linecap="round"/>
+    </g>
+    <!-- folded flap (paper back) -->
+    <path d="M760 630 L630 760 Q560 640 601 601 Q640 560 760 630 Z" fill="#F2EFFA" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+# Dart / Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.DS_Store
+
+# Atomic-write leftovers
+*.partial
+*.tmp
+
+# Signing secrets — never commit
+android/key.properties
+**/android/key.properties
+*.jks
+*.keystore

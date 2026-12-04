@@ -1,0 +1,22 @@
+name: stickerx_core
+description: >-
+  StickerX Core — the platform-independent sticker engine: document model,
+  image processing, masks, outlines, effects, composition, WebP export,
+  pack validation and local storage. Pure Dart, no Flutter dependency.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  archive: ^4.0.0
+  crypto: ^3.0.0
+  image: ^4.3.0
+  meta: ^1.15.0
+  path: ^1.9.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
